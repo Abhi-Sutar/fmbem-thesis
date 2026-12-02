@@ -1,44 +1,29 @@
-# LaTeX template for TUM theses
+# Fast Multipole BEM for Finite Periodic Structures
 
-This is a LaTeX template created according to the guidelines for TUM informatics theses in WS 2022. **Always check the [current formatting guidelines][thesis-guidelines] before you hand in.** See [`build/main.pdf`][sample-pdf] for an example PDF created with this template.
+Master's thesis, M.Sc. Computational Science and Engineering, TU Munich (graded 1.0).
+PDF: build/main.pdf
 
-Comments & contributions are welcome!
+A from-scratch FMM-accelerated boundary element solver for 3D exterior Helmholtz
+scattering (sound-hard), written in C++ on top of deal.II.
 
-## Quickstart
+Highlights
+- Burton-Miller formulation to remove fictitious-frequency non-uniqueness
+  (validated over 100 to 3000 Hz)
+- Adaptive octree with Morton (Z-order) encoding
+- P2M, M2M, M2L, L2L translation operators from spherical harmonics
+- M2L cache: 316 unique matrices per level via octree symmetry
+- Matrix-free GMRES on a real 2N wrapper of the complex system,
+  block-Jacobi near-field preconditioner
+- OpenMP: collapse(3) on the M2L grid, dynamic scheduling, SIMD inner loops
 
- * [Download][template-download] and extract the template, or upload it to an online editor such as [Overleaf][overleaf] or [TUM ShareLaTeX][tum-sharelatex]. If you prefer to use Git, just clone/fork the repository.
-If your editor supports compiling LaTeX, set it up to use `pdflatex` and `biber`. Set the master document to `main.tex`. Alternatively, you can use the provided Makefile to generate a PDF in the `build` directory (requires `latexmk`).
- * To use Visual Studio Code install the [LaTeX Workshop](https://marketplace.visualstudio.com/items?itemName=James-Yu.latex-workshop) extension. Then as soon as you click on "Save" it automatically compiles your thesis for you without having to configure anything.
- * Look for `TODO` comments in the provided files. Start at `main.tex`.
+Results (grid of 1 to 169 rigid spheres, plane wave)
+- Measured log-log slope 1.13 for FMM vs 2.62 for dense BEM
+- 1.06% surface L2 error against the analytical single-sphere solution
+- 169 spheres: 16,000 s dense single-threaded vs 900 s FMM on 24 threads
+  (combined algorithm + parallel effect)
 
-If you are new to LaTeX, the [Overleaf Documentation][overleaf-learn] or the [LaTeX Wikibook][latex-wikibook] might help.
+Limitations: spherical-harmonic expansions degrade at high frequency; flat
+panels only; shared memory only (no MPI).
 
-If you still have problems with the template, feel free to [create an issue][issue]. For general LaTeX questions, use [TeX StackExchange][tex-se].
-
-## License
-
-[![Creative Commons License][license-image]][license]
-
-This template is licensed under a [Creative Commons Attribution-ShareAlike 4.0 International License][license], meaning that:
-
- * You can share (copy, redistribute) and adapt (remix, transform, build upon) this template for any purpose, even commercially.
- * If you share the template or a modified (derived) version of it, you must attribute the template to the original authors ([Florian Walch and contributors][template-authors]) by providing a [link to the original template][template-url] and indicate if changes were made.
- * Any derived template has to use the [same][license] or a [compatible license][license-compatible].
-
-The license **applies only to the template**; there are no restrictions on the resulting PDF file or the contents of your thesis.
-
-[issue]: https://github.com/TUM-Dev/tum-thesis-latex/issues
-[latex-wikibook]: https://en.wikibooks.org/wiki/LaTeX
-[license-compatible]: https://creativecommons.org/compatiblelicenses
-[license-image]: https://i.creativecommons.org/l/by-sa/4.0/88x31.png
-[license]: https://creativecommons.org/licenses/by-sa/4.0/
-[overleaf]: https://www.overleaf.com/
-[sample-pdf]: https://raw.github.com/TUM-Dev/tum-thesis-latex/master/build/main.pdf
-[overleaf-learn]: https://www.overleaf.com/learn
-[tum-sharelatex]: https://sharelatex.tum.de/ldap/login
-[template-authors]: https://github.com/TUM-Dev/tum-thesis-latex/graphs/contributors
-[template-download]: https://github.com/TUM-Dev/tum-thesis-latex/archive/master.zip
-[template-url]: https://github.com/TUM-Dev/tum-thesis-latex
-[tex-se]: https://tex.stackexchange.com/
-[thesis-guidelines]: https://www.cit.tum.de/en/cit/studies/students/thesis-completing-your-studies/informatics/
-[wiki]: https://github.com/TUM-Dev/tum-thesis-latex/wiki/
+This repository contains the thesis LaTeX source (based on the TUM-Dev thesis
+template).
